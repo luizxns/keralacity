@@ -124,7 +124,7 @@ flat(260,260,grass,0,0,0);
 flat(10,220,road,0,.03,0);flat(220,10,road,0,.04,0).material=road;
 
 const solids=[],solid=(x,z,w,d)=>solids.push([x-w/2-.6,x+w/2+.6,z-d/2-.6,z+d/2+.6]);
-const rooms=[];function hollow(x,z,w,h,d,m,f){const wall=(a,c,W,D)=>{add(box(W,h,D),m,a,h/2,c);solid(a,c,W,D)},side=(w-4.4)/2,fz=z+f*d/2;
+const rooms=[];function hollow(x,z,w,h,d,m,f){const wall=(a,c,W,D)=>{add(box(W,h,D),m,a,h/2,c);solid(a,c,W,D)},side=(w-4.4)/2,fz=z+f*d/2;(window.DOORS||(window.DOORS=[])).push([x,fz,4.4,3.2]);
  wall(x,z-f*d/2,w,.4);for(const e of[-1,1]){wall(x+e*w/2,z,.4,d);wall(x+e*(2.2+side/2),fz,side,.4)}
  if(h>3.4)add(box(4.4,h-3.2,.4),m,x,(h+3.2)/2,fz);
  const r={x,z,w,d,hide:[add(box(w+1,.4,d+1),roof,x,h+.2,z)]};rooms.push(r);return r}
@@ -258,7 +258,7 @@ else{const sc=name==='Scooter';for(const z of[-.95,.95])wheel(g,0,z,sc?.38:.52);
   add(box(.4,.15,.8),tyre,0,1.24,-.6,g);add(box(1.1,.09,.09),chrome,0,1.65,.8,g);add(box(.12,1,.12),chrome,0,1.1,.9,g).rotation.x=-.25;add(box(.25,.22,.15),glass,0,1.5,1,g)}
  return{model:name,g,car,half:car?2.3:1.2,max:MODELS[name][2]}}
 const blocked=(a,b)=>solids.some(k=>a>k[0]&&a<k[1]&&b>k[2]&&b<k[3])||(b<-73&&b>-99&&Math.abs(a)>4.5);
-const crash=(a,b)=>blocked(a,b)||a<-128||a>420||b<-108||b>500;
+const crash=(a,b)=>blocked(a,b)||a<-320||a>420||b<-108||b>500;
 const nearV=()=>V.find(v=>v.g.position.distanceTo(me.position)<v.half+2.5);
 const vh=v=>(D.vh=D.vh||{})[v.model]??100;let bumpAt=0;
 function bump(){const n=Date.now();if(ride.model==='Boat'||Math.abs(speed)<2||n-bumpAt<800)return;bumpAt=n;D.vh[ride.model]=Math.max(0,vh(ride)-3);save();say(vh(ride)?'Vandi energy '+vh(ride):'Vandi kedaayi! Repair cheyyu (\u20b910)')}
@@ -387,7 +387,7 @@ $('me').textContent='Ningalude veedu: 1';
 (async()=>{const r=window.claude&&await window.claude.use('room');if(!r)return;room=r;send(true);r.onPeers(c=>peers(c.peers),()=>{$('on').textContent='Offline'})})();
 
 const mg=$('map').getContext('2d');
-function drawMap(){const k=110/610,qx=x=>(x+165)*k,qz=z=>(z+110)*k,dot=(x,z,c,n)=>{mg.fillStyle=c;mg.fillRect(qx(x)-n/2,qz(z)-n/2,n,n)};
+function drawMap(){const k=110/700,qx=x=>(x+280)*k,qz=z=>(z+110)*k,dot=(x,z,c,n)=>{mg.fillStyle=c;mg.fillRect(qx(x)-n/2,qz(z)-n/2,n,n)};
  mg.fillStyle='#3f7234';mg.fillRect(0,0,110,110);mg.fillStyle='#2a93a8';mg.fillRect(0,qz(-99),110,8);mg.fillStyle='#777';mg.fillRect(qx(0)-1,0,3,qz(213));mg.fillRect(0,qz(0)-1,110,3);
  mg.fillStyle='#5cc35c';mg.fillRect(qx(-35),qz(213),70*k,44*k);mg.font='12px sans-serif';mg.textAlign='center';mg.fillText('⚽',qx(0),qz(235)+4);
  homes.forEach((h,i)=>dot(h.g.position.x,h.g.position.z,i===myHome?'#f2b544':'#e9dcc0',i===myHome?5:2));shops.forEach(s=>dot(s.x,s.z,'#c76b6b',4));
@@ -567,7 +567,7 @@ const GUNS={Gun:[900,20],MP5:[220,18],M4:[280,28],'AK-47':[350,32]};
 const gunNow=()=>D.gun&&GUNS[D.gun]&&has(D.gun)?D.gun:Object.keys(GUNS).find(has)||'';
 function hold(g,n){if(g.gn===n)return;if(g.gm)g.arms[0].remove(g.gm);g.gn=n;g.gm=null;if(n){g.gm=thing(n);g.gm.scale.setScalar(.8);g.gm.position.set(0,-1,.2);g.gm.rotation.y=-Math.PI/2;g.arms[0].add(g.gm)}}
 function fire(){const gn=gunNow();if(down||ride||Date.now()<cool||!gn)return;cool=Date.now()+GUNS[gn][0];const p=me.position,best=aim(GUNS[gn][1]);
- const end=best?best.position:new T.Vector3(p.x+Math.sin(me.rotation.y)*GUNS[gn][1],0,p.z+Math.cos(me.rotation.y)*GUNS[gn][1]),a=tg.attributes.position;a.setXYZ(0,p.x,1.5,p.z);a.setXYZ(1,end.x,1.5,end.z);a.needsUpdate=true;flash=Date.now()+90;tone(300,.15,.3,60);
+ const end=best?best.position:new T.Vector3(p.x+Math.sin(me.rotation.y)*GUNS[gn][1],0,p.z+Math.cos(me.rotation.y)*GUNS[gn][1]),a=tg.attributes.position;a.setXYZ(0,p.x,1.5,p.z);a.setXYZ(1,end.x,1.5,end.z);a.needsUpdate=true;flash=Date.now()+90;window.aimUntil=Date.now()+900;tone(300,.15,.3,60);
  if(best)hurt(best,gn)}
 $('fire').onclick=fire;addEventListener('keydown',e=>{if(e.code==='KeyF'&&e.target.tagName!=='INPUT')fire()});
 $('revive').onclick=()=>{const wait=Date.now()-downAt>30000;if(!owner&&D.cash<10&&!wait)return say('Cash illa: 30 second kazhinju free');if(!owner&&!wait)D.cash-=10;down=false;hp=100;D.en=100;showHp();safe=Date.now()+6000;save();send(true)};
@@ -940,7 +940,7 @@ function jobs(){const now=performance.now(),dt=Math.min((now-jt)/1000,.05);jt=no
  const v=flee?11:3,nx=t.x+Math.sin(heading)*v*dt,nz=t.z+Math.cos(heading)*v*dt;
  if(blocked(nx,nz)||Math.abs(nx)>100||Math.abs(nz)>100)heading+=1.6+Math.random();else t.set(nx,0,nz);
  thief.rotation.y=heading;thief.tag.rotation.y=yaw-heading;sway(thief,Math.sin(now*(flee?.016:.007))*.6)}
-const map0=drawMap;drawMap=function(){jobs();map0();const k=110/375,dot=(x,z,c)=>{mg.fillStyle=c;mg.beginPath();mg.arc((x+187)*k,(z+110)*k,3.5,0,7);mg.fill()};
+const map0=drawMap;drawMap=function(){jobs();map0();const k=110/700,dot=(x,z,c)=>{mg.fillStyle=c;mg.beginPath();mg.arc((x+280)*k,(z+110)*k,3.5,0,7);mg.fill()};
  fares.forEach(f=>f.visible&&dot(f.position.x,f.position.z,'#ffd400'));if(dest)dot(dest[0],dest[1],'#00ff66');if(thief.visible)dot(thief.position.x,thief.position.z,'#d040ff')};
 // football ground-lekkulla road
 flat(10,100,road,0,.06,158);
@@ -966,19 +966,48 @@ mosque('സലഫി മസ്ജിദ്',30,346,8);
 mosque('ഒ.കെ ഉസ്താദ് മഖാം',-56,376,9);
 house('ഇഹ്‌യാഉസ്സുന്ന',104,377,22,8,10,white);
 {const X=-90,sand=M({color:0xc59a6a}),W=(x,z,w,d)=>{add(box(w,1.6,d),white,x,.8,z);solid(x,z,w,d)};
-flat(52,52,sand,X,.04,400);
+flat(52,52,M({color:0x9c4a32,roughness:1}),X,.04,400);
 // compound wall with an open gate facing the road
 W(X-15,374,22,.5);W(X+15,374,22,.5);W(X,426,52,.5);W(X-26,400,.5,52);W(X+26,400,.5,52);
-for(const e of[-1,1])add(box(1,4,1),walls[4],X+e*4.4,2,374);board('GHSS ഒതുക്കുങ്ങൽ',X,4.8,374,10);
-// main block and two classroom wings
-house('ഗവ. ഹയർ സെക്കൻഡറി സ്കൂൾ',X,414,32,8.5,9,walls[0]);
-house('ഹൈസ്കൂൾ വിഭാഗം',X-19,394,9,5.6,18,walls[1]);house('ക്ലാസ് മുറികൾ',X+19,394,9,5.6,18,walls[1]);
-// two-storey veranda
-for(const y of[4.2,8.2])add(box(32,.3,3),roof,X,y,408);
-for(let i=-15;i<=15;i+=5)add(new T.CylinderGeometry(.22,.22,8.2,8),white,X+i,4.1,406.8);
-// flag pole with the tricolour
-add(box(3,.6,3),white,X,.3,390);add(new T.CylinderGeometry(.08,.1,9,8),white,X,4.8,390);solid(X,390,3,3);
-[0xff9933,0xffffff,0x138808].forEach((c,i)=>add(box(2.4,.45,.05),M({color:c}),X+1.3,9-i*.45,390));}
+
+// GHSS Othukkungal: photos nokki undaakkiyathu
+const C_=c=>M({color:c,roughness:.8}),cream=C_(0xf1ead0),tan=C_(0xd9c394),grey=C_(0x8f8a82),wood_=C_(0x6e3b22),rail=C_(0xb9bec4),brick=C_(0x93472f),stone=C_(0x6b6660),green_=C_(0x2e7d55),dark=C_(0x3a3230),blue=C_(0x4c6672),red=C_(0x9a4a44);
+const B=(w,h,d,m,x,y,z)=>add(box(w,h,d),m,x,y,z);
+// main block: 4 nila
+hollow(X,414,32,12.4,9,cream,-1);
+const hide=rooms[rooms.length-1].hide,H=(...a)=>{const o=B(...a);hide.push(o);return o};
+for(let n=1;n<=4;n++){const L=n*3.1;H(32.6,.18,1.7,cream,X,L,408.7);H(32,.8,.12,grey,X,L-.5,407.95);
+ if(n<4){H(32,.9,.12,cream,X,L+.55,407.9);H(32,.08,.08,rail,X,L+1.2,407.9);
+  for(let i=-14.4;i<15;i+=3.2)H(1,n===1&&i>7?1.5:1.9,.08,wood_,X+i,L+1.15,409.45)}}
+for(let i=-16;i<=16;i+=3.2){H(.3,12.4,.3,tan,X+i,6.2,408);if(Math.abs(i)>3&&Math.abs(i)<15)B(1.1,2.2,.08,wood_,X+i-1.6*Math.sign(i),1.1,409.45)}
+H(32.4,1.1,.3,cream,X,13,408);H(5,2.2,4,cream,X+7,13.5,413);H(5.6,.25,4.6,cream,X+7,14.7,413);
+{const n=sign('ഗവ. ഹയർ സെക്കണ്ടറി സ്കൂൾ ഒതുക്കുങ്ങൽ',10);n.position.set(X,8.8,407.8);n.rotation.y=Math.PI;S.add(n);hide.push(n)}
+// valathu vashathe 2 nila wing
+hollow(X-20.5,404,9,6.4,14,cream,-1);
+for(const y of[3.2,6.4]){B(9.6,.2,1.6,tan,X-20.5,y,396.3);B(9,.7,.12,cream,X-20.5,y+.4,395.6)}
+for(let i=-3;i<=3;i+=3){B(1.2,1.3,.08,dark,X-20.5+i,4.7,396.95);B(.25,6.4,.25,tan,X-20.5+i*1.4,3.2,395.7)}
+// idathu vashathe vettukallu kettidam, vella kamaanangal
+hollow(X+20.5,396,9,5,16,brick,-1);B(10.4,.25,17.4,dark,X+20.5,5.9,396);
+for(let z=391;z<=401;z+=5){const t=add(new T.TorusGeometry(1.5,.12,6,16,Math.PI),white,X+15.9,2.4,z);t.rotation.y=Math.PI/2;for(const e of[-1.5,1.5])B(.12,2.4,.22,white,X+15.9,1.2,z+e);B(.08,2.2,1.8,dark,X+15.94,1.1,z)}
+// basketball court, veli, floodlight
+flat(14,19,blue,X+5,.08,397);for(const e of[-1,1])flat(1.4,19,red,X+5+e*7.7,.08,397);
+for(const[w,d,x,z]of[[12,.1,0,-8.5],[12,.1,0,0],[12,.1,0,8.5],[.1,17,-6,0],[.1,17,6,0],[.1,17,0,0]])flat(w,d,white,X+5+x,.12,397+z);
+{const c=add(new T.TorusGeometry(2,.06,4,28),white,X+5,.13,397);c.rotation.x=Math.PI/2}
+B(.18,3.4,.18,red,X+5,1.7,406.6);B(2,1.2,.1,white,X+5,3.7,406.3);add(new T.TorusGeometry(.38,.05,6,14),C_(0xff6a00),X+5,3.3,405.85).rotation.x=Math.PI/2;
+for(const e of[-8.6,8.6]){for(let z=388;z<=406;z+=3)B(.1,2.6,.1,green_,X+5+e,1.3,z);for(const y of[1.4,2.6])B(.06,.06,18,green_,X+5+e,y,397);
+ for(const z of[388,406]){B(.16,6.5,.16,rail,X+5+e,3.25,z);B(1,.45,.4,dark,X+5+e,6.6,z)}}
+// benchukal
+for(const[x,z]of[[-9,391],[-13,395],[-8,399]]){B(2.6,.12,.6,wood_,X+x,.7,z);for(const e of[-1.1,1.1])B(.1,.7,.5,dark,X+x+e,.35,z)}
+// gate: kallu thoonukal, peru, thuranna gate, paver vazhi
+flat(8,11,C_(0xa08d7c),X,.09,379.5);
+for(const e of[-1,1]){add(new T.CylinderGeometry(.75,1.25,4.2,4),stone,X+e*4.9,2.1,374).rotation.y=Math.PI/4;
+ B(1.5,2.6,1.5,cream,X+e*4.9,5.5,374);B(2.1,.3,2.1,dark,X+e*4.9,6.95,374);
+ B(.15,2.8,3.6,grey,X+e*4,1.4,376)}
+for(const y of[4.7,5.7])B(8.4,.1,.1,dark,X,y,374);
+board('GOVT. H.S.S. OTHUKKUNGAL',X,5.2,374,8);
+// kodimaram
+B(2,.5,2,white,X-9,.25,384);add(new T.CylinderGeometry(.08,.1,9,8),white,X-9,4.75,384);solid(X-9,384,2,2);
+[0xff9933,0xffffff,0x138808].forEach((c,i)=>B(2.4,.45,.05,C_(c),X-7.7,9-i*.45,384));}
 house('കുടുംബാരോഗ്യ കേന്ദ്രം',-34,394,13,5,8,walls[2]);
 house('മർഹബ ഹൈപ്പർമാർക്കറ്റ്',-62,344,15,6,9,walls[3]);
 const shop=['ചായക്കട','ബേക്കറി','മെഡിക്കൽസ്','ടെക്സ്റ്റൈൽസ്','അക്ഷയ','ഹോട്ടൽ','മൊബൈൽ ഷോപ്പ്','പലചരക്ക്'];
@@ -1156,11 +1185,13 @@ const v=new T.Vector3();near=ride?null:tvs.find(m=>m.getWorldPosition(v).setY(me
 const tm=performance.now()/1000;g.fillStyle=ch===1?'#0b2a6b':'#2e7d32';g.fillRect(0,0,256,144);g.fillStyle='#fff';g.textAlign='center';g.font='bold 20px sans-serif';
 if(ch===3&&vid.readyState>1)g.drawImage(vid,0,0,256,144);else if(ch===2){g.strokeStyle='#fff';g.strokeRect(10,10,236,124);g.beginPath();g.arc(128+Math.sin(tm*1.7)*100,72+Math.sin(tm*2.9)*50,8,0,7);g.fill();g.fillText('⚽ ലൈവ്',128,30)}else{g.fillText('ഗ്രാമ വാർത്ത',128,34);g.fillText(raining?'ഇന്ന് കനത്ത മഴ':'തെളിഞ്ഞ കാലാവസ്ഥ',128,72);g.fillText(night?'ശുഭ രാത്രി':'ശുഭ ദിനം',128,100);g.fillText('നെസ്റ്റോ കോട്ടക്കലിൽ തുറന്നിരിക്കുന്നു',256-tm*60%512+128,132)}
 tex2.needsUpdate=true},100);
-const m0=drawMap;drawMap=function(){m0();const k=110/610,X=x=>(x+165)*k,Y=z=>(z+110)*k,path=(pts,c,w)=>{mg.strokeStyle=c;mg.lineWidth=w;mg.beginPath();pts.forEach(([x,z],i)=>mg[i?'lineTo':'moveTo'](X(x),Y(z)));mg.stroke()};
+const m0=drawMap;drawMap=function(){m0();const k=110/700,X=x=>(x+280)*k,Y=z=>(z+110)*k,path=(pts,c,w)=>{mg.strokeStyle=c;mg.lineWidth=w;mg.beginPath();pts.forEach(([x,z],i)=>mg[i?'lineTo':'moveTo'](X(x),Y(z)));mg.stroke()};
 path([[0,134],[0,204],[46,204],[46,268],[0,268],[0,Z],[0,498]],'#bbb',2);path([[-128,Z],[418,Z]],'#bbb',2);
 const m=mosques.reduce((a,b)=>Math.hypot(b[0]-me.position.x,b[1]-me.position.z)<Math.hypot(a[0]-me.position.x,a[1]-me.position.z)?b:a),way=me.position.z<340&&me.position.x<130?[[0,204],[46,204],[46,268],[0,268]].filter(q=>q[1]>me.position.z):[];
 path([[me.position.x,me.position.z],...way,[way.length||me.position.z<340?0:me.position.x,Z],[m[0],Z],m],'#3cf',1.5);
-mg.fillStyle='#fff';mg.font='10px sans-serif';for(const[x,z]of mosques)mg.fillText('☪',X(x),Y(z));mg.fillText('N',X(NX),Y(NZ));mg.fillText('K',X(230),Y(Z-20))};
+mg.fillStyle='#fff';mg.font='10px sans-serif';for(const[x,z]of mosques)mg.fillText('☪',X(x),Y(z));mg.fillText('N',X(NX),Y(NZ));mg.fillText('K',X(230),Y(Z-20));
+ mg.fillStyle='#8fe06a';mg.fillRect(X(-265),Y(26),90*k,64*k);mg.fillStyle='#c9a86a';mg.fillRect(X(-276),Y(-64),112*k,40*k);
+ mg.font='12px sans-serif';mg.fillText('🎡',X(-220),Y(58)+4);mg.fillText('🦁',X(-220),Y(-44)+4)};
 }
 </script>
 <script>
@@ -1232,6 +1263,265 @@ let last=performance.now();
   if(!wait){const nk=k+n.dir*n.v*dt;if(n.ns)q.z=nk;else q.x=nk;n.ph+=dt*n.v*3;if(nk>(n.ns?90:90)||nk<(n.ns?-66:-90))n.dir=nk>0?-1:1}
   n.g.rotation.y=n.ns?(n.dir>0?0:Math.PI):n.dir*Math.PI/2;
   if(n.g.visible)sway(n.g,wait?0:Math.sin(n.ph)*.55)})})();
+}
+
+// ===== vaathilukal, kasera, class room, thokkinte muzzle =====
+{
+const box_=document.body.appendChild(document.createElement('div'));box_.style.cssText='position:fixed;right:10px;top:40%;z-index:6;display:flex;flex-direction:column;gap:8px;align-items:flex-end';
+const mk=()=>{const b=box_.appendChild(document.createElement('button'));b.hidden=true;return b},db=mk(),sb=mk(),st=mk();
+const wood2=M({color:0x6e3b22,roughness:.55}),knob=M({color:0xd9a520,metalness:.8,roughness:.3});
+const list=[...(window.DOORS||[]),...homes.map(h=>[h.hx,h.hz+h.f*3,2.4,2.8]),...vips.map(v=>[v.hx,v.hz-6,3.6,4])].map(([x,z,w,h])=>{
+ const g=new T.Group();g.position.set(x-w/2,0,z);S.add(g);add(box(w,h,.16),wood2,w/2,h/2,0,g);
+ for(const y of[h*.28,h*.72])add(box(w*.7,h*.3,.22),wood2,w/2,y,0,g);add(new T.SphereGeometry(.1,8,6),knob,w-.35,1.3,.16,g);add(new T.SphereGeometry(.1,8,6),knob,w-.35,1.3,-.16,g);
+ const k=[x-w/2,x+w/2,z-.45,z+.45];solids.push(k);return{g,x,z,w,k,shut:k.slice(),open:false}});
+let door=null;
+db.onclick=()=>{if(!door)return;const p=me.position;if(door.open&&Math.abs(p.x-door.x)<door.w/2+.3&&Math.abs(p.z-door.z)<.9)return say('Vaathilil ninnu maaru');
+ door.open=!door.open;door.k.splice(0,4,...(door.open?[0,0,0,0]:door.shut));tone(door.open?220:130,.15,.2,90)};
+// seats
+const seats=[],chairAt=(x,z)=>{for(const[w,h,d,y,dz]of[[.9,.14,.8,.45,0],[.9,.9,.12,.95,-.4]])add(box(w,h,d),wood2,x,y,z+dz);for(const a of[-.35,.35])for(const b of[-.3,.3])add(box(.1,.45,.1),wood2,x+a,.22,z+b);seats.push({x,z})};
+for(const v of vips){chairAt(v.hx+4,v.hz+2.4);chairAt(v.hx+2,v.hz+2.4)}
+// class room: school main block
+const X=-90,board=M({color:0x1f4d3a}),deskM=M({color:0xa9743f});
+for(const z of[411.4,414.2])for(const x of[-11,-7,-3.4,3.4,7,11]){
+ add(box(2,.12,.5),wood2,X+x,.45,z);add(box(2,.12,.75),deskM,X+x,1.05,z+.85);
+ for(const e of[-.85,.85]){add(box(.1,.45,.4),wood2,X+x+e,.22,z);add(box(.1,1,.6),wood2,X+x+e,.5,z+.85)}
+ add(box(.45,.06,.32),M({color:0x2456a8}),X+x-.4,1.14,z+.85);seats.push({x:X+x+.3,z,study:true})}
+add(box(9,2.4,.12),board,X,2.5,418.15);
+{const t=sign('ഇന്നത്തെ പാഠം: കേരളം',6);t.position.set(X,3.1,418);t.rotation.y=Math.PI;S.add(t)}
+{const t=person(new T.Color(0x7a5230),'ടീച്ചർ');t.position.set(X+5.5,0,417.2);t.rotation.y=Math.PI;t.tag.rotation.y=0}
+let seat=null,near=null,study=0;
+const up=()=>{if(!seat)return;seat=null;study=0;me.position.y=0;me.legs.forEach(l=>l.rotation.x=0);if(me.knees)me.knees.forEach(k=>k.rotation.x=0)};
+sb.onclick=()=>{if(seat){const[x,z]=seat.from;up();me.position.set(x,0,z)}else if(near){seat={...near,from:[me.position.x,me.position.z]};me.position.set(near.x,0,near.z)}};
+st.onclick=()=>{if(seat&&seat.study&&!study)study=Date.now()+8000};
+// thokku: kuzhalil ninn thanne unda
+const LEN={Gun:.6,MP5:.95,M4:1.15,'AK-47':1.15},aimQ=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(0,-1,0),new T.Vector3(0,0,1),new T.Vector3(-1,0,0))),rest=new T.Quaternion().setFromEuler(new T.Euler(0,-Math.PI/2,0)),m=new T.Vector3();
+const spark=add(new T.SphereGeometry(.14,8,6),new T.MeshBasicMaterial({color:0xffd24a}),0,-9,0);
+const d1=draw;draw=function(t){const p=me.position,live=!$('start')&&!ride,now=Date.now();
+ if(seat){if(Math.hypot(p.x-seat.x,p.z-seat.z)>.05||ride||down)up();else{me.position.y=-.2;me.rotation.y=0;me.legs.forEach(l=>l.rotation.x=-1.45);if(me.knees)me.knees.forEach(k=>k.rotation.x=1.4)}}
+ const aiming=live&&me.gm&&now<(window.aimUntil||0);
+ if(me.gm)me.gm.quaternion.copy(aiming?aimQ:rest);
+ if(aiming){me.arms[0].rotation.set(-Math.PI/2,0,0);if(me.elbows)me.elbows[0].rotation.x=0;me.updateMatrixWorld(true);me.gm.localToWorld(m.set(LEN[me.gn]||.8,.16,0))}
+ spark.visible=!!aiming&&tracer.visible;if(spark.visible){spark.position.copy(m);const a=tg.attributes.position;a.setXYZ(0,m.x,m.y,m.z);a.setY(1,m.y);a.needsUpdate=true}
+ for(const d of list){d.g.rotation.y+=((d.open?1.75:0)-d.g.rotation.y)*.15}
+ door=live?list.find(d=>Math.hypot(p.x-d.x,p.z-d.z)<3.2)||null:null;
+ db.hidden=!door;if(door)db.textContent=door.open?'🚪 അടയ്ക്കുക':'🚪 തുറക്കുക';
+ near=live?seats.find(a=>Math.hypot(p.x-a.x,p.z-a.z)<1.7)||null:null;
+ sb.hidden=!seat&&!near;sb.textContent=seat?'🧍 എഴുന്നേൽക്കുക':'🪑 ഇരിക്കുക';
+ st.hidden=!(seat&&seat.study);
+ if(study&&now>=study){study=0;D.skill=Math.min(5,(D.skill||0)+1);save();say('പഠിച്ചു! Skill '+D.skill+'/5')}
+ st.textContent=study?'📖 പഠിക്കുന്നു… '+Math.ceil((study-now)/1000)+'s':'📖 പഠിക്കുക';
+ d1(t)};
+}
+
+// ===== malakal, kunnukal, puthiya kettidangal, marangal =====
+{
+const HILLS=[[190,60,40,14],[190,-42,24,7],[265,85,62,28],[350,62,52,22],[230,145,50,16],[345,140,58,30],[330,100,84,60],[380,-38,28,12],[300,0,45,7]];
+const H=(x,z)=>{if(x<134||x>420||z<-68||z>200)return 0;let h=0;for(const[a,b,r,m]of HILLS){const d=Math.hypot(x-a,z-b);if(d<r)h=Math.max(h,m*(1+Math.cos(Math.PI*d/r))/2)}return h*(1+.13*Math.sin(x*.19)*Math.cos(z*.17)+.07*Math.sin(x*.43+z*.31))};
+const land=(x0,x1,z0,z1,nx,nz,lift,mat,paint)=>{const g=new T.PlaneGeometry(x1-x0,z1-z0,nx,nz);g.rotateX(-Math.PI/2);g.translate((x0+x1)/2,0,(z0+z1)/2);
+ const a=g.attributes.position,c=[],col_=new T.Color();for(let i=0;i<a.count;i++){const h=H(a.getX(i),a.getZ(i));a.setY(i,h+lift);if(paint){col_.set(h>50?0xcfcac0:h>24?0x7d7168:h>12?0x8a6f4e:h>6?0x6e7f3c:0x4f8f3a);col_.multiplyScalar(.9+(i*37%11)/55);c.push(col_.r,col_.g,col_.b)}}
+ if(paint)g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();return add(g,mat,0,0,0)};
+land(134,420,-68,200,96,90,.02,M({vertexColors:true,roughness:1}),true).castShadow=false;
+land(108,418,-4.5,4.5,155,2,.14,M({color:0x38383b,roughness:.8})).castShadow=false;
+// doorathe malakal
+dome.renderOrder=-1;
+const far=[new T.MeshBasicMaterial({color:0x5d7a74,fog:false}),new T.MeshBasicMaterial({color:0x7891a0,fog:false})];
+const peaks=[];for(let i=-3;i<=7;i++)peaks.push([i*80,-215],[i*80,640]);for(let z=-100;z<=560;z+=85)peaks.push([-290,z],[560,z]);
+peaks.forEach(([x,z],i)=>{const h=55+i*37%50;add(new T.ConeGeometry(70+i*13%30,h,7),far[i%2],x,h/2-3,z).castShadow=false});
+// highway
+{const tar_=M({color:0x2c2c30,roughness:.8}),wht=M({color:0xeeeeee}),yel=M({color:0xf2c037}),steel=M({color:0x8b9096,metalness:.6}),
+ P_=(w,h,d,m,x,y,z,p)=>add(box(w,h,d),m,x,y,z,p);
+ P_(18,.05,560,tar_,148,.16,215).castShadow=false;P_(.8,.4,560,yel,148,.35,215);for(const x of[139.4,156.6])P_(.25,.05,560,wht,x,.2,215);
+ for(let z=-60;z<492;z+=12)for(const x of[143.5,152.5])P_(.2,.04,5,wht,x,.2,z);
+ for(let z=-50;z<490;z+=45){P_(.25,7,.25,steel,158,3.5,z);P_(2.4,.2,.4,steel,157,7,z)}
+ for(const[t,z]of[['കോഴിക്കോട് ⬆ ദേശീയപാത ⬇ തൃശ്ശൂർ',40],['കോട്ടക്കൽ ➡ Nesto',270]]){for(const x of[138,158])P_(.4,7,.4,steel,x,3.5,z);P_(20,.3,.3,steel,148,7,z);for(const f of[0,Math.PI]){const b=sign(t,11);b.position.set(148,8.2,z+(f?-.1:.1));b.rotation.y=f;S.add(b)}}}
+// bus stand
+{const B=(w,h,d,c,x,y,z,p)=>add(box(w,h,d),M({color:c}),x,y,z,p);
+ B(18,.1,9,0x8f8a82,-45,.06,12);B(14,.25,4,0x8a3324,-45,3.8,14);for(const x of[-51.5,-45,-38.5])B(.25,3.8,.25,0xdddddd,x,1.9,15.5);
+ for(const x of[-49,-41]){B(4,.15,.8,0x6e3b22,x,.6,14.8);solid(x,14.8,4,.8)}
+ const t=sign('🚌 ഒതുക്കുങ്ങൽ ബസ് സ്റ്റാൻഡ്',9);t.position.set(-45,4.9,12);t.rotation.y=Math.PI;S.add(t)}
+// ozhinja sthalangalil kettidangalum marangalum
+const taken=[],b3=new T.Box3();S.updateMatrixWorld(true);
+S.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;b3.setFromObject(o);const w=b3.max.x-b3.min.x,d=b3.max.z-b3.min.z;if((w>90&&d>90)||!isFinite(w))return;taken.push([b3.min.x,b3.max.x,b3.min.z,b3.max.z])});
+const free=(x,z,r)=>!(x>-9&&x<9)&&Math.abs(z)>9&&!(z<-66&&z>-104)&&![...taken,...solids].some(k=>x+r>k[0]&&x-r<k[1]&&z+r>k[2]&&z-r<k[3]);
+const B_=[],Tr=[];let n=0;
+const scan=(x0,x1,z0,z1)=>{for(let x=x0;x<x1;x+=13)for(let z=z0;z<z1;z+=13){n++;const jx=x+n*7%5,jz=z+n*11%5;if(H(jx,jz)<.5&&n%3===0&&B_.length<60&&free(jx,jz,6)){B_.push([jx,jz,n]);solid(jx,jz,7,6)}else if(Tr.length<320&&n%3!==0&&free(jx,jz,2.5))Tr.push([jx,H(jx,jz),jz,n])}};
+scan(140,415,-62,198);scan(-122,132,-105,505);
+const o3=new T.Object3D(),many=(geo,mat,list,set)=>{const m=new T.InstancedMesh(geo,mat,list.length);list.forEach((v,i)=>{o3.scale.setScalar(1);o3.rotation.set(0,0,0);set(v);o3.updateMatrix();m.setMatrixAt(i,o3.matrix);if(mat.userData.tint)m.setColorAt(i,new T.Color([0xe9dcc0,0xc98f5e,0x8fb8b0,0xe3b04b,0xc76b6b][v[2]%5]))});m.castShadow=m.receiveShadow=true;m.frustumCulled=false;S.add(m)};
+const hh=v=>4+v[2]%3*2.4,wm=M({color:0xffffff,roughness:.9});wm.userData.tint=true;
+many(box(7,1,6),wm,B_,v=>{o3.position.set(v[0],hh(v)/2,v[1]);o3.scale.y=hh(v)});
+many(new T.ConeGeometry(5.4,2.4,4),M({color:0x8a3324}),B_,v=>{o3.position.set(v[0],hh(v)+1.2,v[1]);o3.rotation.y=Math.PI/4});
+many(box(6,1,.15),M({color:0x24343f,metalness:.6,roughness:.2}),B_.flatMap(v=>[[v[0],v[1]-3.05],[v[0],v[1]+3.05]]),v=>o3.position.set(v[0],2.2,v[1]));
+many(new T.CylinderGeometry(.25,.4,3.4,6),M({color:0x6b4a2f}),Tr,v=>o3.position.set(v[0],v[1]+1.7,v[2]));
+many(new T.IcosahedronGeometry(2.3,1),M({color:0x2f7a34,roughness:1}),Tr,v=>{o3.position.set(v[0],v[1]+4.6,v[2]);o3.scale.setScalar(.8+v[3]%4*.15)});
+// kayattam: varakkunna samayathu maathram uyarthunnu (game logic maarilla)
+const d2=draw;draw=function(t){const up=[],lift=(o,h)=>{if(h){o.position.y+=h;up.push([o,h])}},p=(ride?ride.g:me).position,k=H(p.x,p.z);
+ lift(me,k);const ch=H(C.position.x,C.position.z);lift(C,ch?Math.max(k,ch+2-C.position.y):k);for(const o of others.values())lift(o,H(o.position.x,o.position.z));
+ let g=null,rx=0,order;if(ride){g=ride.g;lift(g,k);const r=g.rotation.y,fx=Math.sin(r)*2,fz=Math.cos(r)*2;rx=g.rotation.x;order=g.rotation.order;g.rotation.order='YXZ';g.rotation.x=-Math.atan2(H(p.x+fx,p.z+fz)-H(p.x-fx,p.z-fz),4)}
+ d2(t);for(const[o,h]of up)o.position.y-=h;if(g){g.rotation.x=rx;g.rotation.order=order}};
+}
+
+// ===== highway traffic, Nesto 2 nila: escalator, lift, shopping =====
+{
+const P_=(w,h,d,c,x,y,z,p)=>add(box(w,h,d),M({color:c}),x,y,z,p);
+const cars=[[143.5,1,24,0xc62828,0],[145,1,18,0x1565c0,1],[151,-1,22,0xf9a825,0],[153.5,-1,17,0x2e7d32,1],[143.5,1,21,0xeeeeee,0]].map(([x,dir,v,c,truck],i)=>{const g=new T.Group();S.add(g);
+ if(truck){P_(2.4,2.2,5,c,0,2,-1,g);P_(2.4,2,1.8,0xdddddd,0,1.7,2.6,g)}else{P_(2,.7,4.2,c,0,.9,0,g);P_(1.8,.65,2,0x17222b,0,1.55,-.2,g)}
+ for(const a of[-1,1])for(const b of[-1.6,1.8])P_(.35,.8,.8,0x111111,a,.5,b,g);g.position.set(x,0,-60+i*105);g.rotation.y=dir>0?0:Math.PI;return{g,dir,v}});
+const NX=370,NZ=322,F=4.2,E=[[NX-12,-1],[NX+12,1]];
+P_(45.4,.25,22.8,0xd8d2c4,NX,F-.15,316.4);P_(45.4,.1,.1,0x99a0a8,NX,F+1.1,327.8);for(let x=-22;x<=22;x+=2.2)if(Math.abs(Math.abs(x)-12)>1.6&&Math.abs(x)>1.6)P_(.1,1.1,.1,0x99a0a8,NX+x,F+.5,327.8);
+[-17,-9,9,17].forEach((dx,i)=>{for(const[dz,len]of[[-8,8],[3,6]]){P_(2,1.8,len,0x8d6e52,NX+dx,F+.9,NZ+dz);for(let j=0;j<4;j++)P_(2.2,.5,len/5,[0x8e24aa,0x00897b,0xe91e63,0x3949ab][(i+j)%4],NX+dx,F+2.05,NZ+dz-len*.36+j*len*.24)}});
+const steps=E.map(([x,dir])=>{for(const e of[-1,1]){const r=P_(.15,.5,9.9,0x333a40,x+e*1.35,F/2+.7,332.5);r.rotation.x=Math.atan2(F,9);solid(x+e*1.8,332.5,.1,8)}
+ return{x,dir,s:[...Array(12)].map(()=>P_(2.4,.2,.72,0x777d84,x,0,332.5))}});
+for(const a of[-1.5,1.5])for(const z of[328.3,331.3])P_(.15,7.6,.15,0x99a0a8,NX+a,3.8,z);
+const cab=new T.Group();S.add(cab);cab.position.set(NX,0,329.8);P_(3,.15,3,0x55606a,0,.1,0,cab);P_(3,.15,3,0x55606a,0,3.3,0,cab);
+for(const[x,y]of[['⬆ Escalator',-12],['⬇ Escalator',12],['🛗 Lift',0]].map(a=>[a[0],a[1]])){const t=sign(x,3);t.position.set(NX+y,F+2.9,327.9);S.add(t)}
+const col_=document.body.appendChild(document.createElement('div'));col_.style.cssText='position:fixed;left:50%;bottom:205px;translate:-50% 0;z-index:6;display:flex;gap:8px';
+const mk=t=>{const b=col_.appendChild(document.createElement('button'));b.textContent=t;b.hidden=true;return b},lb=mk('🛗'),bb=mk('🛒 സാധനം വാങ്ങുക');
+const menu_=document.body.appendChild(document.createElement('div'));menu_.style.cssText='position:fixed;left:50%;top:50%;translate:-50% -50%;z-index:9;background:#000d;color:#fff;padding:12px;border-radius:12px;display:none;flex-direction:column;gap:6px;min-width:220px';
+const STOCK=[[['Ari',40],['Pazham',15],['Bun',10],['Chaya',10]],[['Puthiya shirt',120],['Book',50],['Pena',10]]];
+let up=false,ride_=null,y=0,last=performance.now();
+bb.onclick=()=>{menu_.textContent='';menu_.style.display='flex';const add_=(t,f)=>{const b=menu_.appendChild(document.createElement('button'));b.textContent=t;b.onclick=f};
+ for(const[n,c]of STOCK[up?1:0])add_(n+' — ₹'+c,()=>{if(!owner&&D.cash<c)return say('Cash illa');if(!owner)D.cash-=c;D.bag[n]=(D.bag[n]||0)+1;save();say(n+' vaangi! Sanchiyil undu')});add_('✖ അടയ്ക്കുക',()=>menu_.style.display='none')};
+lb.onclick=()=>{if(ride_)return;ride_={to:up?0:F};me.position.set(NX,0,329.8);cab.position.y=y=up?F:0;tone(520,.15,.2,200)};
+const d3=draw;draw=function(t){const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;const p=me.position;
+ for(const c of cars){const q=c.g.position;q.z+=c.dir*c.v*dt;if(q.z>490)q.z=-64;if(q.z<-64)q.z=490;if(!c.hit&&Math.abs(q.x-p.x)<1.8&&Math.abs(q.z-p.z)<3){c.hit=true;if(!owner){hp=Math.max(1,hp-20);showHp()}say('💥 Highway-il idichu!')}else if(Math.abs(q.z-p.z)>8)c.hit=false}
+ for(const e of steps)e.s.forEach((m,i)=>{const k=((now/3600*-e.dir+i/12)%1+1)%1;m.position.set(e.x,F*k+.05,337-9*k)});
+ const inside=!ride&&Math.abs(p.x-NX)<23&&p.z>305&&p.z<339;
+ if(!inside){up=false;y=0;ride_=null}
+ else if(ride_){p.x=NX;p.z=329.8;y+=Math.sign(ride_.to-y)*2*dt;if(Math.abs(ride_.to-y)<.08){y=ride_.to;up=y>0;if(up)p.z=327.4;ride_=null}cab.position.y=y}
+ else{const e=E.find(([x])=>Math.abs(p.x-x)<1.4&&p.z>=327.6&&p.z<=337);
+  if(e&&(up||y>.01||p.z>335.5)){p.z+=e[1]*2.4*dt;y=F*Math.max(0,Math.min(1,(337-p.z)/9));up=y>F/2}else{y=up?F:0;if(up&&p.z>327.6)p.z=327.6}}
+ const atLift=inside&&Math.abs(p.x-NX)<1.6&&(up?p.z>325.5:p.z>328.2&&p.z<331.6);lb.hidden=!atLift||!!ride_;lb.textContent=up?'🛗 താഴേക്ക്':'🛗 മുകളിലേക്ക്';
+ bb.hidden=!inside||!!ride_||!STOCK||![-17,-9,9,17].some(dx=>Math.abs(p.x-NX-dx)<3.2&&p.z<331);if(bb.hidden&&!inside)menu_.style.display='none';
+ const o=y;window.floorY=y;p.y+=o;C.position.y+=o;d3(t);p.y-=o;C.position.y-=o};
+}
+
+// ===== Nesto upstairs camera fix, bus yathra =====
+{
+const in9=indoor;indoor=function(){in9();const f=window.floorY||0;if(f&&!camOn)C.position.y=Math.min(7.6,C.position.y+f)};
+const bus=new T.Group();S.add(bus);
+{const B=(w,h,d,c,x,y,z)=>add(box(w,h,d),M({color:c}),x,y,z,bus);
+ B(7.6,2.3,2.6,0xc62828,0,1.9,0);B(6.8,.8,2.66,0x15242f,0,2.35,0);B(.05,.9,2.3,0x15242f,3.82,2.25,0);B(7.65,.18,2.65,0xf2d34a,0,1.5,0);
+ for(const x of[-2.5,2.5])for(const z of[-1.25,1.25])B(1.1,1.1,.35,0x111111,x,.6,z)}
+const HOME=[-45,8.5],OUT=[[-40,2],[0,2]],park=()=>{bus.position.set(HOME[0],0,HOME[1]);bus.rotation.y=0};park();
+const DEST=[['ഫുട്ബോൾ ഗ്രൗണ്ട്',10,[[2,200]]],['VIP വീടുകൾ',10,[[2,134],[27,134]]],['GHSS സ്കൂൾ',15,[[2,358],[-90,358]]],['കോട്ടക്കൽ Nesto',25,[[2,360],[340,360],[370,351]]]];
+const ui=document.body.appendChild(document.createElement('div'));ui.style.cssText='position:fixed;left:50%;top:30%;translate:-50% 0;z-index:8;display:flex;flex-direction:column;gap:6px;align-items:center';
+const el=(tag,t)=>{const e=ui.appendChild(document.createElement(tag));e.textContent=t;e.hidden=true;return e},go=el('button','🚌 ബസിൽ കയറുക'),tk=el('div',''),opts=DEST.map(([n,c])=>el('button',n+' — ₹'+c));
+tk.style.cssText='background:#fff7d6;color:#222;padding:8px 14px;border:2px dashed #8a3324;border-radius:8px';
+let trip_=null,open=false,last=performance.now(),backAt=0;
+go.onclick=()=>open=!open;
+opts.forEach((b,i)=>b.onclick=()=>{const[n,c,path]=DEST[i];if(!owner&&D.cash<c)return say('Cash illa');if(!owner){D.cash-=c;save()}open=false;
+ trip_={n,c,path:[...OUT,...path],hp};tk.textContent='🎫 ടിക്കറ്റ്: ബസ് സ്റ്റാൻഡ് → '+n+' ₹'+c;say('ടിക്കറ്റ് കിട്ടി!');tone(700,.12,.2,500)});
+(function run(now){requestAnimationFrame(run);const dt=Math.min(.05,Math.max(0,((now||last)-last)/1000));last=now||last;const p=me.position;
+ if(trip_){const[x,z]=trip_.path[0],dx=x-bus.position.x,dz=z-bus.position.z,d=Math.hypot(dx,dz),step=40*dt;
+  if(down){trip_=null;me.visible=true;park()}
+  else if(d<=step){bus.position.set(x,0,z);trip_.path.shift();if(!trip_.path.length){p.set(x,0,z+3.2);me.visible=true;say(trip_.n+' എത്തി! ഇറങ്ങിക്കോ');trip_=null;backAt=Date.now()+5000}}
+  else{bus.position.x+=dx/d*step;bus.position.z+=dz/d*step;bus.rotation.y=Math.atan2(-dz,dx)}
+  if(trip_){p.set(bus.position.x,0,bus.position.z);me.visible=false;hp=trip_.hp;showHp()}}
+ else if(backAt&&Date.now()>backAt){backAt=0;park()}
+ const near=!trip_&&!ride&&!$('start')&&Math.hypot(p.x-bus.position.x,p.z-bus.position.z)<6&&Math.hypot(bus.position.x-HOME[0],bus.position.z-HOME[1])<1;
+ if(!near)open=false;go.hidden=!near;opts.forEach(b=>b.hidden=!open);tk.hidden=!trip_})();
+}
+
+// ===== Nesto mukalile camera: render-inu thottu mumbu set cheyyunnu =====
+{const prev=S.onBeforeRender;S.onBeforeRender=function(r,sc,cam,rt){prev.call(this,r,sc,cam,rt);
+ const f=window.floorY||0;if(cam!==C||f<.05||camOn||ride)return;
+ const p=me.position,NX=370,c=(v,a,b)=>Math.max(a,Math.min(b,v));
+ if(f<4.15&&p.z>327.5&&Math.abs(Math.abs(p.x-NX)-12)<1.4){const want=p.x<NX?0:Math.PI;yaw+=Math.atan2(Math.sin(want-yaw),Math.cos(want-yaw))*.12}
+ C.position.set(c(p.x+Math.sin(yaw)*5,NX-22,NX+22),Math.min(7.7,p.y+3.2),c(p.z+Math.cos(yaw)*5,305.8,338.4));
+ C.lookAt(p.x,p.y+1.4,p.z);C.updateMatrixWorld()}}
+
+// ===== pachappu, mazhathanal marangal, park, zoo, vandiyile paatt =====
+{
+const B=(w,h,d,c,x,y,z,p)=>add(box(w,h,d),M({color:c}),x,y,z,p);
+B(1500,.05,1500,0x4c8a38,0,-.3,200).castShadow=false;
+// park
+const PX=-220,PZ=58;B(90,.06,64,0x6fae4a,PX,.04,PZ);B(6,.08,64,0xcdb58c,PX,.05,PZ);B(6,.08,18,0xcdb58c,PX,.05,17);
+{const t=sign('🎡 ഒതുക്കുങ്ങൽ പാർക്ക്',9);t.position.set(PX,5,26);t.rotation.y=Math.PI;S.add(t)}for(const e of[-5,5])B(.4,5,.4,0x8a3324,PX+e,2.5,26);
+// oonjal
+const OX=PX-18,OZ=PZ;for(const e of[-2,2])B(.25,4,.25,0xc62828,OX+e,2,OZ);B(4.3,.25,.25,0xc62828,OX,4,OZ);
+const swing=new T.Group();swing.position.set(OX,4,OZ);S.add(swing);for(const e of[-.6,.6])B(.06,2.8,.06,0x333333,e,-1.4,0,swing);B(1.5,.15,.6,0xf2c037,0,-2.85,0,swing);
+// slide
+const SX=PX+18,SZ=PZ-8;B(2.4,.2,2.4,0x1565c0,SX,3,SZ);for(const a of[-1,1])for(const b of[-1,1])B(.2,3,.2,0x555555,SX+a,1.5,SZ+b);B(1.6,.18,6.4,0xf2c037,SX,1.55,SZ+4).rotation.x=.5;
+// merry-go-round
+const MX=PX+20,MZ=PZ+18,mg_=new T.Group();mg_.position.set(MX,0,MZ);S.add(mg_);add(new T.CylinderGeometry(4,4,.3,20),M({color:0x8e24aa}),0,.5,0,mg_);add(new T.ConeGeometry(4.4,1.4,20),M({color:0xe53935}),0,4.6,0,mg_);B(.3,4,.3,0xdddddd,0,2.4,0,mg_);
+for(let i=0;i<4;i++){const a=i*Math.PI/2;B(.5,.8,1.2,[0xf2c037,0x1e88e5,0x43a047,0xfb8c00][i],Math.cos(a)*2.8,1.2,Math.sin(a)*2.8,mg_)}
+// zoo
+const animals=[],ZZ=-44;B(112,.06,40,0x9c8a5a,PX,.04,ZZ);
+{const t=sign('🦁 മൃഗശാല (Zoo)',8);t.position.set(PX,5,-22);S.add(t)}for(const e of[-4.6,4.6])B(.4,5,.4,0x2e7d55,PX+e,2.5,-22);
+[['ആന',0x77787c,2.2,.4,1],['ജിറാഫ്',0xd9a03c,1.2,3,1.6],['കടുവ',0xe07b20,1,.3,.6],['മാൻ',0x9a6a3a,.8,.9,1],['സീബ്ര',0xeeeeee,1,.8,1]].forEach(([n,c,k,neck,leg],i)=>{
+ const x=PX-44+i*22,g=new T.Group();S.add(g);const ly=leg*k;
+ B(1.2*k,1.1*k,2.4*k,c,0,ly+.5*k,0,g);for(const a of[-.4,.4])for(const b of[-.9,.9])B(.3*k,ly,.3*k,c,a*k,ly/2,b*k,g);
+ B(.45*k,neck*k,.45*k,c,0,ly+k+neck*k/2,1.1*k,g);B(.8*k,.7*k,.9*k,c,0,ly+1.2*k+neck*k,1.4*k,g);
+ if(i===0){B(.35,2.6,.35,c,0,ly+1.2,4.2,g);for(const e of[-1,1])B(.15,1.4,1.2,c,e*1.2,ly+2.9,2.9,g)}
+ if(i===2||i===4)for(let j=-2;j<3;j++)B(1.24*k,1.14*k,.14,0x1a1a1a,0,ly+.5*k,j*.45*k,g);
+ for(const e of[-9,9]){for(let z=-10;z<=10;z+=2.5)B(.18,1.6,.18,0x444444,x+e,.8,ZZ+z);B(.1,.1,20,0x444444,x+e,1.5,ZZ)}
+ for(const e of[-10,10]){for(const y of[.8,1.5])B(18,.1,.1,0x444444,x,y,ZZ+e)}solid(x,ZZ,17,19);
+ const t=sign(n,3);t.position.set(x,2.4,ZZ+11);S.add(t);animals.push({g,x,p:i*1.7})});
+// park sadhanangal
+const Cy=(r,h,c,x,y,z,p)=>add(new T.CylinderGeometry(r,r,h,12),M({color:c}),x,y,z,p);
+const EX=PX-18,EZ=PZ+20,see=new T.Group();see.position.set(EX,1,EZ);S.add(see);B(.6,1,1,0x555555,EX,.5,EZ);B(7,.2,.8,0x1e88e5,0,0,0,see);for(const e of[-3.2,3.2])B(.7,.5,.8,0xe53935,e,.35,0,see);
+// fountain
+const FX=PX,FZ=PZ+8;Cy(5,.8,0xbbbbbb,FX,.4,FZ);Cy(4.5,.1,0x2a93a8,FX,.84,FZ);Cy(.5,2.6,0xdddddd,FX,1.9,FZ);Cy(1.6,.3,0xdddddd,FX,3.2,FZ);Cy(.15,1.4,0x8fd8ff,FX,4,FZ);
+// bench, vilakk, poothottam
+for(const x of[-8,8])for(const z of[-22,-8,18]){B(3,.2,1,0x8a5a32,PX+x,.9,PZ+z);B(3,1,.15,0x8a5a32,PX+x,1.5,PZ+z+.5);for(const e of[-1.2,1.2])B(.2,.9,.8,0x333333,PX+x+e,.45,PZ+z)}
+for(const x of[-5,5])for(const z of[-28,-14,1,22]){Cy(.12,4,0x222222,PX+x,2,PZ+z);B(.6,.6,.6,0xfff2a8,PX+x,4.2,PZ+z)}
+for(const[x,z]of[[-36,-24],[36,-24],[-36,26],[10,-22]]){B(7,.4,4,0x6b4a2f,PX+x,.2,PZ+z);for(let i=0;i<12;i++)B(.5,.7,.5,[0xe53935,0xfdd835,0xec407a,0xffffff][i%4],PX+x-2.5+(i%4)*1.7,.7,PZ+z-1.2+(i/4|0)*1.2)}
+// ice cream kada
+const IX=PX+34,IZ=PZ-2;B(5,2.4,3,0xf48fb1,IX,1.2,IZ);B(6,.3,4,0xffffff,IX,3.8,IZ);for(const e of[-2.3,2.3])B(.15,1.4,.15,0x555555,IX+e,3,IZ);{const t=sign('🍦 ഐസ്ക്രീം',5);t.position.set(IX,4.8,IZ);S.add(t)}
+// giant wheel, trampoline, aadunna kuthira
+const GX=PX-34,GZ=PZ+8,wheel=new T.Group();wheel.position.set(GX,8,GZ);S.add(wheel);for(const e of[-1.2,1.2]){B(.4,8,.4,0x555555,GX,4,GZ+e)}
+add(new T.TorusGeometry(6,.2,8,32),M({color:0xe53935}),0,0,0,wheel);for(let i=0;i<4;i++)B(12,.15,.15,0xdddddd,0,0,0,wheel).rotation.z=i*Math.PI/4;
+const cars=[0,1,2,3,4,5,6,7].map(i=>B(1.4,.9,1.4,[0xf2c037,0x1e88e5,0x43a047,0xfb8c00][i%4],GX,2,GZ));
+const TX=PX+36,TZ=PZ+14;Cy(3,.5,0x1565c0,TX,.5,TZ);Cy(2.5,.1,0x222222,TX,.8,TZ);
+const HX=PX-36,HZ=PZ-10,horse=new T.Group();horse.position.set(HX,0,HZ);S.add(horse);B(.8,.8,2.2,0x8a5a32,0,1.2,0,horse);B(.5,1.2,.5,0x8a5a32,0,2,1,horse);B(.5,.5,.9,0x8a5a32,0,2.6,1.3,horse);for(const a of[-.35,.35]){for(const b of[-.8,.8])B(.2,.8,.2,0x5d3a1a,a,.5,b,horse);B(.15,.2,2.8,0xc62828,a,.1,0,horse)}
+// pullum mazhathanal marangalum
+const taken=[],b3=new T.Box3();S.updateMatrixWorld(true);S.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;b3.setFromObject(o);const w=b3.max.x-b3.min.x,d=b3.max.z-b3.min.z;if(!(w>90&&d>45))taken.push([b3.min.x,b3.max.x,b3.min.z,b3.max.z])});
+const free=(x,z,r)=>!(x>133&&x<422&&z>-70&&z<202)&&!(z<-68&&z>-102)&&Math.abs(z)>8&&![...taken,...solids].some(k=>x+r>k[0]&&x-r<k[1]&&z+r>k[2]&&z-r<k[3]);
+const rnd=i=>{const v=Math.sin(i*127.1)*43758.5453;return v-Math.floor(v)},Tr=[],Gr=[];
+for(let i=0;i<2500&&Tr.length<110;i++){const x=-320+rnd(i)*620,z=-140+rnd(i+.5)*690;if(free(x,z,5))Tr.push([x,z])}
+for(let i=0;i<6000&&Gr.length<3000;i++){const x=-330+rnd(i+9)*640,z=-145+rnd(i+13.7)*700;if(free(x,z,.5))Gr.push([x,z])}
+const o3=new T.Object3D(),many=(geo,c,list,y,sx,sy)=>{const m=new T.InstancedMesh(geo,M({color:c,roughness:1}),list.length);list.forEach(([x,z],i)=>{o3.position.set(x,y,z);o3.scale.set(sx,sy,sx);o3.updateMatrix();m.setMatrixAt(i,o3.matrix)});m.frustumCulled=false;S.add(m);return m};
+many(new T.CylinderGeometry(.4,.6,4.5,6),0x6b4a2f,Tr,2.2,1,1);many(new T.IcosahedronGeometry(4.2,1),0x2f7a34,Tr,5.6,1,.45).castShadow=true;
+const grass_=many(new T.ConeGeometry(.35,.7,4),0x5fa040,Gr,.3,1,1);
+// parkinte aduthulla marangal
+{const out=(x,z,r)=>free(x,z,r)&&!(x>-282&&x<-162&&z>-68&&z<94),T2=[],G2=[],Fl=[];
+for(let i=0;i<4000&&T2.length<150;i++){const x=-380+rnd(i+31)*280,z=-66+rnd(i+47.3)*250;if(out(x,z,4)&&!T2.some(([a,b])=>Math.hypot(x-a,z-b)<8))T2.push([x,z])}
+for(let i=0;i<8000&&G2.length<3500;i++){const x=-380+rnd(i+71)*280,z=-66+rnd(i+83.9)*250;if(out(x,z,.5))(i%10?G2:Fl).push([x,z])}
+many(new T.CylinderGeometry(.4,.6,4.5,6),0x6b4a2f,T2,2.2,1,1);many(new T.IcosahedronGeometry(4.2,1),0x3d8b37,T2,5.6,1,.6).castShadow=true;
+many(new T.ConeGeometry(.35,.9,4),0x6cbb45,G2,.35,1,1);many(new T.IcosahedronGeometry(.3,0),0xffb300,Fl,.5,1,1)}
+// kalikal
+const ui=document.body.appendChild(document.createElement('div'));ui.style.cssText='position:fixed;right:10px;top:28%;z-index:7;display:flex;flex-direction:column;gap:8px;align-items:flex-end';
+const mk=t=>{const b=ui.appendChild(document.createElement('button'));b.textContent=t;b.hidden=true;return b},pb=mk(''),mb=mk('🎵 Song');
+const now_=()=>performance.now()/1000;
+const PLAY=[{n:'ഊഞ്ഞാൽ',x:OX,z:OZ,at:t=>{const a=Math.sin(t*2)*.8;return[OX,1.15+2.85*(1-Math.cos(a)),OZ-2.85*Math.sin(a)]}},
+ {n:'സ്ലൈഡ്',x:SX,z:SZ,at:t=>{const k=t%4;return k<2?[SX,k*1.5,SZ]:[SX,3*(1-(k-2)/2),SZ+1+(k-2)*3]}},
+ {n:'സീസോ',x:EX,z:EZ,at:t=>[EX-3.2,1.2-Math.sin(t*2.5)*1.1,EZ]},
+  {n:'ജയന്റ് വീൽ',x:GX,z:GZ,at:t=>[GX+Math.sin(t*.6)*6,8-Math.cos(t*.6)*6,GZ]},
+  {n:'ട്രാംപോളിൻ',x:TX,z:TZ,at:t=>[TX,.9+Math.abs(Math.sin(t*3))*3,TZ]},
+  {n:'കുതിര',x:HX,z:HZ,at:t=>[HX,1.6+Math.sin(t*4)*.15,HZ+Math.sin(t*4)*.4]},
+  {n:'കറക്കം',x:MX,z:MZ,at:t=>[MX+Math.cos(-t*1.3)*2.8,.9,MZ+Math.sin(-t*1.3)*2.8]}];
+let play=null,h=0,near=null;
+pb.onclick=()=>{if(play){me.position.set(play.x,0,play.z+6);play=null;h=0}else if(near)play={...near,t0:now_()}};
+// paatt
+const ph=document.body.appendChild(document.createElement('div'));ph.style.cssText='position:fixed;left:50%;top:50%;translate:-50% -50%;z-index:9;width:250px;max-height:90vh;overflow:auto;background:#121212;color:#fff;border:6px solid #333;border-radius:24px;padding:12px;display:none;flex-direction:column;gap:8px';
+const el=(tag,o)=>Object.assign(ph.appendChild(document.createElement(tag)),o);
+el('b',{textContent:'🟢 Music phone'});
+const q=el('input',{placeholder:'Paattinte peru / Spotify link'}),sp=el('button',{textContent:'🔍 Spotify'}),frame=el('div',{}),pick=el('input',{type:'file',accept:'audio/*'}),au=el('audio',{controls:true}),cl=el('button',{textContent:'✖ അടയ്ക്കുക'});
+const show=url=>{const m=/open\.spotify\.com\/(?:intl-\w+\/)?(track|playlist|album|episode)\/([A-Za-z0-9]{22})/.exec(url||'');if(!m)return false;
+ frame.textContent='';const f=frame.appendChild(document.createElement('iframe'));f.src='https://open.spotify.com/embed/'+m[1]+'/'+m[2];f.width='100%';f.height='152';f.allow='autoplay; encrypted-media';f.style.border='0';au.pause();D.song=url;save();return true};
+sp.onclick=()=>{const v=q.value.trim();if(!show(v))window.open('https://open.spotify.com/search/'+encodeURIComponent(v),'_blank')};
+pick.onchange=()=>{const f=pick.files[0];if(!f)return;frame.textContent='';au.src=URL.createObjectURL(f);au.play()};
+q.onkeydown=q.onkeyup=e=>e.stopPropagation();
+mb.onclick=()=>{ph.style.display='flex';if(!frame.firstChild&&!au.src)show(D.song)};cl.onclick=()=>ph.style.display='none';
+let was=false;
+const d4=draw;draw=function(t){const T_=now_(),p=me.position;
+ animals.forEach(a=>{const k=T_*.25+a.p;a.g.position.set(a.x+Math.sin(k)*4,0,ZZ+Math.sin(k*.7)*4);a.g.rotation.y=Math.atan2(Math.cos(k)*4,Math.cos(k*.7)*2.8)});
+ swing.rotation.x=Math.sin((play&&play.n==='ഊഞ്ഞാൽ'?T_-play.t0:T_*.5)*2)*(play&&play.n==='ഊഞ്ഞാൽ'?.8:.15);mg_.rotation.y=(play&&play.n==='കറക്കം'?(T_-play.t0)*1.3:T_*.2);
+ see.rotation.z=Math.sin((play&&play.n==='സീസോ'?T_-play.t0:T_*.4)*2.5)*.32;{const on=n=>play&&play.n===n,a=on('ജയന്റ് വീൽ')?(T_-play.t0)*.6:T_*.2;wheel.rotation.z=a;cars.forEach((c,i)=>{const k=a+i*Math.PI/4;c.position.set(GX+Math.sin(k)*6,8-Math.cos(k)*6,GZ)});horse.rotation.x=on('കുതിര')?Math.sin((T_-play.t0)*4)*.2:0}grass_.visible=D.gfx!=='low';h=0;if(play){if(ride||down)play=null;else{const[x,y,z]=play.at(T_-play.t0);p.x=x;p.z=z;h=y}}
+ near=!ride&&!$('start')?PLAY.find(a=>Math.hypot(p.x-a.x,p.z-a.z)<5)||null:null;
+ pb.hidden=!play&&!near;pb.textContent=play?'🛑 ഇറങ്ങുക':near?'🎠 '+near.n+' കളിക്കുക':'';
+ const inV=!!ride;mb.hidden=!inV;if(was&&!inV){au.pause();frame.textContent='';ph.style.display='none'}was=inV;
+ p.y+=h;C.position.y+=h;d4(t);p.y-=h;C.position.y-=h};
 }
 </script>
 </body></html>
